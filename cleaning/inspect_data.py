@@ -1,21 +1,17 @@
+"""Inspect fleet telemetry data before cleaning."""
 
+from pathlib import Path
+
+import pandas as pd
 import pandas as pd
 from pathlib import Path
 
-
-# =====================================================
-# PROJECT DIRECTORIES
-# =====================================================
 
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 
 DATA_DIR = PROJECT_DIR / "data"
 INCOMING_DIR = DATA_DIR / "incoming"
 
-
-# =====================================================
-# EXPECTED TELEMETRY COLUMNS
-# =====================================================
 
 EXPECTED_COLUMNS = [
     "DateAndTime",
@@ -27,10 +23,6 @@ EXPECTED_COLUMNS = [
     "DriverSurname"
 ]
 
-
-# =====================================================
-# FUNCTION 1: LOAD MACHINE LIST
-# =====================================================
 
 def load_machine_list():
     """
@@ -55,11 +47,6 @@ def load_machine_list():
 
     return machine_refs
 
-
-# =====================================================
-# FUNCTION 2: FIND TELEMETRY FILES
-# =====================================================
-
 def get_telemetry_files():
     """
     Find all daily telemetry CSV files.
@@ -77,10 +64,6 @@ def get_telemetry_files():
     return files
 
 
-# =====================================================
-# FUNCTION 3: INSPECT ONE TELEMETRY FILE
-# =====================================================
-
 def inspect_file(file, machine_refs):
     """
     Inspect one telemetry file for data quality issues.
@@ -95,9 +78,6 @@ def inspect_file(file, machine_refs):
         dtype={"RefNo.": "string"}
     )
 
-    # -----------------------------------------------
-    # Check expected columns
-    # -----------------------------------------------
 
     missing_columns = set(EXPECTED_COLUMNS) - set(df.columns)
 
@@ -107,25 +87,13 @@ def inspect_file(file, machine_refs):
 
     print(f"\nTotal records: {len(df)}")
 
-    # -----------------------------------------------
-    # Missing values
-    # -----------------------------------------------
-
     print("\nMissing values:")
 
     print(df.isnull().sum())
 
-    # -----------------------------------------------
-    # Exact duplicate records
-    # -----------------------------------------------
-
     print("\nExact duplicate records:")
 
     print(df.duplicated().sum())
-
-    # -----------------------------------------------
-    # Invalid timestamps
-    # -----------------------------------------------
 
     timestamps = pd.to_datetime(
         df["DateAndTime"],
@@ -135,10 +103,6 @@ def inspect_file(file, machine_refs):
     print("\nInvalid timestamps:")
 
     print(timestamps.isna().sum())
-
-    # -----------------------------------------------
-    # Invalid RunHours
-    # -----------------------------------------------
 
     run_hours = pd.to_numeric(
         df["RunHours"],
@@ -152,10 +116,6 @@ def inspect_file(file, machine_refs):
     print("\nInvalid RunHours:")
 
     print(invalid_run_hours.sum())
-
-    # -----------------------------------------------
-    # Unmatched machine references
-    # -----------------------------------------------
 
     refs = df["RefNo."].str.strip()
 
@@ -171,10 +131,6 @@ def inspect_file(file, machine_refs):
         print("None")
 
 
-# =====================================================
-# FUNCTION 4: MAIN EXECUTION
-# =====================================================
-
 def main():
     """
     Execute the complete data inspection process.
@@ -182,16 +138,13 @@ def main():
 
     print("RIDGEBACK LOGISTICS - DATA INSPECTION")
 
-    # Load machine references
     machine_refs = load_machine_list()
 
-    # Find telemetry files
     files = get_telemetry_files()
 
     print(f"\nMachine references loaded: {len(machine_refs)}")
     print(f"Telemetry files found: {len(files)}")
 
-    # Inspect each telemetry file
     for file in files:
 
         inspect_file(
@@ -203,10 +156,6 @@ def main():
     print("DATA INSPECTION COMPLETED")
     print("=" * 60)
 
-
-# =====================================================
-# SCRIPT ENTRY POINT
-# =====================================================
 
 if __name__ == "__main__":
     main()

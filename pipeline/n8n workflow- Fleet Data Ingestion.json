@@ -1,0 +1,217 @@
+{
+  "name": "Ridgeback - Fleet Data Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 4,
+              "triggerAtMinute": 15
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -1344,
+        -64
+      ],
+      "id": "c614aff4-c9a5-469f-8d3b-62386e2f87ac",
+      "name": "Trigger - New File Detection"
+    },
+    {
+      "parameters": {
+        "command": "ls -la /ridgeback/data/incoming"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -1136,
+        -64
+      ],
+      "id": "f1445e0d-892d-436a-9f4b-c26f31655de8",
+      "name": "\tExecute - File Discovery"
+    },
+    {
+      "parameters": {
+        "url": "http://python-worker:8000/files/new",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -928,
+        -64
+      ],
+      "id": "b47df377-c2ef-4808-9ef0-a8861d579f37",
+      "name": "\tAPI - Retrieve New Files"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b2980cea-bf86-476f-816f-091a188c1f5f",
+              "leftValue": "={{ $json.new_files_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -736,
+        -64
+      ],
+      "id": "b4d1d331-bfda-4398-ae78-c3648566eb1a",
+      "name": "Condition - Check for if New Files"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "new_files",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1.1,
+      "position": [
+        -624,
+        -336
+      ],
+      "id": "bf5d5c37-cd28-43df-9d6a-14ac7e4bea40",
+      "name": "Transform - Split File Records"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://python-worker:8000/files/process",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"filename\": \"{{ $json.new_files }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -400,
+        -336
+      ],
+      "id": "9b93d54b-a0fe-4445-9c62-36db68fa4c17",
+      "name": "API - Process Files with Python Worker"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -192,
+        -256
+      ],
+      "id": "52953f3f-f749-439f-9a15-bc269d6ca12e",
+      "name": "END - Workflow Completed"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Trigger - New File Detection": {
+      "main": [
+        [
+          {
+            "node": "\tExecute - File Discovery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "\tExecute - File Discovery": {
+      "main": [
+        [
+          {
+            "node": "\tAPI - Retrieve New Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "\tAPI - Retrieve New Files": {
+      "main": [
+        [
+          {
+            "node": "Condition - Check for if New Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Condition - Check for if New Files": {
+      "main": [
+        [
+          {
+            "node": "Transform - Split File Records",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "END - Workflow Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform - Split File Records": {
+      "main": [
+        [
+          {
+            "node": "API - Process Files with Python Worker",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "API - Process Files with Python Worker": {
+      "main": [
+        [
+          {
+            "node": "END - Workflow Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "23753c01-fe20-406c-9246-3556e4391d2b",
+  "meta": {
+    "instanceId": "b3190b6c15b98810ace951257d466dc2398e397d83f5dd3076647f33aea7e3f3"
+  },
+  "nodeGroups": [],
+  "id": "R8pi2qJ9ZpudIR8y",
+  "tags": []
+}
