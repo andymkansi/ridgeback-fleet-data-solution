@@ -1,4 +1,3 @@
-
 import sqlite3
 from pathlib import Path
 import streamlit as st
@@ -11,8 +10,7 @@ load_dotenv()
 
 # Connect to OpenRouter
 client = OpenAI(
-    base_url="https://openrouter.ai/api/v1",
-    api_key=os.getenv("OPENROUTER_API_KEY")
+    base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY")
 )
 
 # Database location
@@ -21,9 +19,7 @@ DATABASE_PATH = PROJECT_DIR / "data" / "ridgeback.db"
 
 # Page configuration
 st.set_page_config(
-    page_title="Ridgeback Fleet Dashboard",
-    page_icon="🚛",
-    layout="wide"
+    page_title="Ridgeback Fleet Dashboard", page_icon="🚛", layout="wide"
 )
 
 st.title("🚛 Ridgeback Logistics")
@@ -33,21 +29,17 @@ st.subheader("Fleet Performance Dashboard")
 connection = sqlite3.connect(DATABASE_PATH)
 
 # Retrieve dashboard metrics
-total_machines = connection.execute(
-    "SELECT COUNT(*) FROM machines"
-).fetchone()[0]
+total_machines = connection.execute("SELECT COUNT(*) FROM machines").fetchone()[0]
 
-total_records = connection.execute(
-    "SELECT COUNT(*) FROM telemetry"
-).fetchone()[0]
+total_records = connection.execute("SELECT COUNT(*) FROM telemetry").fetchone()[0]
 
 total_branches = connection.execute(
     'SELECT COUNT(DISTINCT "BranchName") FROM machines'
 ).fetchone()[0]
 
-total_rejected = connection.execute(
-    "SELECT COUNT(*) FROM rejected_records"
-).fetchone()[0]
+total_rejected = connection.execute("SELECT COUNT(*) FROM rejected_records").fetchone()[
+    0
+]
 
 connection.close()
 
@@ -82,25 +74,16 @@ connection.close()
 # Convert results into a DataFrame
 import pandas as pd
 
-branch_df = pd.DataFrame(
-    branch_data,
-    columns=["Branch", "Total Machines"]
-)
+branch_df = pd.DataFrame(branch_data, columns=["Branch", "Total Machines"])
 
 # Display chart
-st.bar_chart(
-    branch_df,
-    x="Branch",
-    y="Total Machines"
-)
+st.bar_chart(branch_df, x="Branch", y="Total Machines")
 
 
 def get_fleet_data():
     connection = sqlite3.connect(DATABASE_PATH)
 
-    total_machines = connection.execute(
-        "SELECT COUNT(*) FROM machines"
-    ).fetchone()[0]
+    total_machines = connection.execute("SELECT COUNT(*) FROM machines").fetchone()[0]
 
     branch_data = connection.execute("""
         SELECT
@@ -115,10 +98,7 @@ def get_fleet_data():
 
     connection.close()
 
-    return {
-        "total_machines": total_machines,
-        "branch_data": branch_data
-    }
+    return {"total_machines": total_machines, "branch_data": branch_data}
 
 
 # AI Chat
@@ -137,10 +117,7 @@ for message in st.session_state.messages:
 user_question = st.chat_input("Ask a question about the fleet...")
 
 if user_question:
-    st.session_state.messages.append({
-        "role": "user",
-        "content": user_question
-    })
+    st.session_state.messages.append({"role": "user", "content": user_question})
 
     with st.chat_message("user"):
         st.write(user_question)
@@ -160,19 +137,13 @@ if user_question:
 
                         If the data does not contain the answer,
                         say that the information is not available.
-                        """
+                        """,
                     },
-                    *st.session_state.messages
-                ]
+                    *st.session_state.messages,
+                ],
             )
 
             answer = response.choices[0].message.content
             st.write(answer)
 
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": answer
-    })
-
-
-
+    st.session_state.messages.append({"role": "assistant", "content": answer})
