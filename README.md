@@ -4,9 +4,9 @@ Create a GitHub repo from the contents of this folder and do all your work there
 
 | Item | Link |
 | --- | --- |
-| Live app | |
+| Live app |https://ridgeback-fleet-data-solution-j6krglbhi7ua5bfswcru7i.streamlit.app/ |
 | Walkthrough video | |
-| Solution design diagram | `docs/...` |
+| Solution design diagram | `docs/ridgeback_solution_design.drawio.pdf` |
 
 ## Checklist
 
@@ -32,24 +32,69 @@ app/                 your dashboard and chat (Task 3)
 
 ## How to run the pipeline
 
-_Commands or steps to load the files in `data/incoming/` into your database._
+The ingestion pipeline uses Docker, n8n and a Python FastAPI worker to process incoming fleet telemetry CSV files.
+
+1. Start the Docker containers
+
+Make sure Docker Desktop is running, then execute:
+docker start ridgeback-n8n
+docker start ridgeback-python-worker
+
+2. Open n8n
+
+Navigate to:
+
+http://localhost:5678
+
+Open the Ridgeback - Fleet Data Ingestion workflow.
+
+3. Execute the workflow
+
+Click Execute Workflow to start processing manually.
+
 
 ## Model used and why
 
-_Which model or models you used through OpenRouter, and why._
+GPT-4o mini was selected for the AI-powered Fleet Assistant because it provides a cost-effective way to support natural-language interactions with fleet data.
+
+The model is accessed through OpenRouter using the OpenAI Python SDK
 
 ## Data model
 
-_Your tables, or a link to your DDL, ERD or Mermaid diagram._
+The solution uses SQLite (data/ridgeback.db) as its relational database.
+
+The database consists of four main tables:
+
+Table
+1.machines
+2.telemetry
+3.rejected_records
+4.ingestion_log
 
 ## Assumptions
 
-_Anything you had to assume because the brief or the data didn't say._
+After reading the README and Field Glossary, my assessment is that the technical direction of the assessment is reasonably clear, but the requirements are not complete enough to start building confidently without reviewing the full assessment brief.
+ 
+ My Assuption:
+ 
+The problem statement
+Ridgeback Logistics has fleet machine/vehicle telemetry data collected over seven days. The company needs a solution that can transform this raw operational data into meaningful information that helps the business understand fleet performance and make better decisions.
 
 ## AI tools used
 
-_Which AI tools you used and what you used them for._
+1.OpenRouter
+-API integration for the AI-powered fleet chat interface.
 
+2-OpenRouter-hosted LLM
+-Generates natural-language responses using fleet information retrieved from the database.
+3.ChatGPT
+-Python debugging  and documentation supporta and some techincal design 
+4.Python /N8N/Streamlit/SQLlite officail documentations were mostly used 
 ## What I would do next
 
-_What you would add or change with more time._
+1.Dashboard improvements: Add more fleet performance indicators and historical trend analysis.
+
+2.AI chat improvements: Expand the AI assistant's ability to answer more complex fleet-related questions using SQL-generated context.
+
+3.Cloud deployment: Move the local Docker-based services and SQLite database to a more scalable hosting environment if required.
+
