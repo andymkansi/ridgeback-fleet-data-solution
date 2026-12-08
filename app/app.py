@@ -5,19 +5,15 @@ from dotenv import load_dotenv
 from openai import OpenAI
 import os
 
-# Load environment variables
 load_dotenv()
 
-# Connect to OpenRouter
 client = OpenAI(
     base_url="https://openrouter.ai/api/v1", api_key=os.getenv("OPENROUTER_API_KEY")
 )
 
-# Database location
 PROJECT_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = PROJECT_DIR / "data" / "ridgeback.db"
 
-# Page configuration
 st.set_page_config(
     page_title="Ridgeback Fleet Dashboard", page_icon="🚛", layout="wide"
 )
@@ -25,10 +21,8 @@ st.set_page_config(
 st.title("🚛 Ridgeback Logistics")
 st.subheader("Fleet Performance Dashboard")
 
-# Connect to database
 connection = sqlite3.connect(DATABASE_PATH)
 
-# Retrieve dashboard metrics
 total_machines = connection.execute("SELECT COUNT(*) FROM machines").fetchone()[0]
 
 total_records = connection.execute("SELECT COUNT(*) FROM telemetry").fetchone()[0]
@@ -43,7 +37,6 @@ total_rejected = connection.execute("SELECT COUNT(*) FROM rejected_records").fet
 
 connection.close()
 
-# Display KPI cards
 st.markdown("### Fleet Overview")
 
 col1, col2, col3, col4 = st.columns(4)
@@ -54,7 +47,6 @@ col3.metric("Total Branches", total_branches)
 col4.metric("Rejected Records", total_rejected)
 
 
-# Branch Performance
 st.markdown("---")
 st.subheader("Machines per Branch")
 
@@ -71,12 +63,10 @@ branch_data = connection.execute("""
 
 connection.close()
 
-# Convert results into a DataFrame
 import pandas as pd
 
 branch_df = pd.DataFrame(branch_data, columns=["Branch", "Total Machines"])
 
-# Display chart
 st.bar_chart(branch_df, x="Branch", y="Total Machines")
 
 
@@ -101,19 +91,16 @@ def get_fleet_data():
     return {"total_machines": total_machines, "branch_data": branch_data}
 
 
-# AI Chat
 st.markdown("---")
 st.subheader("💬 Ask the Fleet Assistant")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-# Display previous messages
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         st.write(message["content"])
 
-# Chat input
 user_question = st.chat_input("Ask a question about the fleet...")
 
 if user_question:
